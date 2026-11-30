@@ -321,7 +321,8 @@ function checkFolders() {
       IS_EXIST_CHECK_PASSED=true
       if [ "$SKIP_CHOWN" = false ]; then
         echo "Checking user ${USR} group ${GRP} ownership for dir ${DIR}..."
-        if [[ -z $(find "$DIR" \( ! -uid "$USR" -o ! -gid "$GRP" \) -print -quit 2>/dev/null || true) ]]; then
+        # uid inside the dir, gid only on the dir: some images write files with their own group (valkey: 1001:0)
+        if [[ $(ls -ldn "$DIR" | awk '{print $4}') -eq "$GRP" ]] && [[ -z $(find "$DIR" ! -uid "$USR" -print -quit 2>/dev/null || true) ]]; then
           echo "> OK"
           IS_OWNER_CHECK_PASSED=true
         else
